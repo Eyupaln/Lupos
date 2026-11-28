@@ -1128,13 +1128,13 @@ function nextQuiz() {
 function finishQuiz() {
   const acc = Q.correct / Q.total;
   const bonus = acc === 1 ? 10 : 0;
-  const firstQ = !S.done[Q.lesson.id];
+  const first = !S.done[Q.lesson.id];
   S.done[Q.lesson.id] = true;
-  if (firstQ) markUnlock(Q.lesson);
+  if (first) markUnlock(Q.lesson);
   touchDay();
-  addXp(Q.lesson.xp + bonus);
+  if (first) addXp(Q.lesson.xp + bonus);
   save();
-  showResult(Q.lesson, true, { acc, extra: bonus });
+  showResult(Q.lesson, first, { acc, extra: bonus });
 }
 
 // ------------------------------------------------------------

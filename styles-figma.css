@@ -621,11 +621,14 @@ body[data-screen="unit"][data-unit-theme="conc"] {
   .fnode-ico { width: 30px; height: 30px; }
   .fnode-ico.is-lock { width: 26px; height: 26px; }
   .fnode-pill {
-    min-width: 180px;
-    max-width: 164px;
+    width: 164px;
+    min-width: 0;
+    max-width: calc(70vw - 57px);
+    min-height: 44px;
     padding: 8px 11px;
     font-size: 12px;
   }
+  .iconbtn { width: 44px; height: 44px; }
   .unit-banner span { font-size: 12px; }
 }
 
