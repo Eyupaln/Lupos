@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { WebView } from 'react-native-webview';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { prepareWebApp } from './webApp';
 
 const BACK_SCRIPT = `(function () {
@@ -79,52 +80,54 @@ export default function App() {
   }
 
   return (
-    <View style={styles.container}>
-      <StatusBar style="dark" backgroundColor="#f7f9fa" />
-      {webUri && !error ? (
-        <WebView
-          key={attempt}
-          ref={webViewRef}
-          source={{ uri: webUri }}
-          style={styles.webView}
-          originWhitelist={['*']}
-          javaScriptEnabled
-          domStorageEnabled
-          allowFileAccess
-          allowFileAccessFromFileURLs
-          allowingReadAccessToURL={webUri.slice(0, webUri.lastIndexOf('/') + 1)}
-          onLoadStart={() => {
-            webLoadedRef.current = false;
-            setLoading(true);
-          }}
-          onLoadEnd={() => {
-            webLoadedRef.current = true;
-            setLoading(false);
-          }}
-          onError={(event) => {
-            webLoadedRef.current = false;
-            setError(event.nativeEvent.description || 'Uygulama içeriği açılamadı.');
-            setLoading(false);
-          }}
-          onShouldStartLoadWithRequest={({ url }) => url.startsWith('file://')}
-        />
-      ) : null}
-      {loading && !error ? (
-        <View style={styles.status} pointerEvents="none">
-          <ActivityIndicator size="large" color="#58cc02" />
-          <Text style={styles.statusText}>Lupos hazırlanıyor…</Text>
-        </View>
-      ) : null}
-      {error ? (
-        <View style={styles.error}>
-          <Text style={styles.errorTitle}>Uygulama açılamadı</Text>
-          <Text style={styles.errorMessage}>{error}</Text>
-          <Pressable accessibilityRole="button" onPress={retry} style={styles.retry}>
-            <Text style={styles.retryText}>Yeniden dene</Text>
-          </Pressable>
-        </View>
-      ) : null}
-    </View>
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container} edges={['top', 'right', 'bottom', 'left']}>
+        <StatusBar style="dark" backgroundColor="#f7f9fa" />
+        {webUri && !error ? (
+          <WebView
+            key={attempt}
+            ref={webViewRef}
+            source={{ uri: webUri }}
+            style={styles.webView}
+            originWhitelist={['*']}
+            javaScriptEnabled
+            domStorageEnabled
+            allowFileAccess
+            allowFileAccessFromFileURLs
+            allowingReadAccessToURL={webUri.slice(0, webUri.lastIndexOf('/') + 1)}
+            onLoadStart={() => {
+              webLoadedRef.current = false;
+              setLoading(true);
+            }}
+            onLoadEnd={() => {
+              webLoadedRef.current = true;
+              setLoading(false);
+            }}
+            onError={(event) => {
+              webLoadedRef.current = false;
+              setError(event.nativeEvent.description || 'Uygulama içeriği açılamadı.');
+              setLoading(false);
+            }}
+            onShouldStartLoadWithRequest={({ url }) => url.startsWith('file://')}
+          />
+        ) : null}
+        {loading && !error ? (
+          <View style={styles.status} pointerEvents="none">
+            <ActivityIndicator size="large" color="#58cc02" />
+            <Text style={styles.statusText}>Lupos hazırlanıyor…</Text>
+          </View>
+        ) : null}
+        {error ? (
+          <View style={styles.error}>
+            <Text style={styles.errorTitle}>Uygulama açılamadı</Text>
+            <Text style={styles.errorMessage}>{error}</Text>
+            <Pressable accessibilityRole="button" onPress={retry} style={styles.retry}>
+              <Text style={styles.retryText}>Yeniden dene</Text>
+            </Pressable>
+          </View>
+        ) : null}
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
