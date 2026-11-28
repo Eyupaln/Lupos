@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>CPU ünite parçaları</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #efeaf7; margin: 0; padding: 18px; }
+  h2 { font-size: 15px; margin: 18px 0 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+  figure { margin: 0; background: #fff; border-radius: 10px; padding: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  figcaption { font-size: 10px; margin-top: 5px; color: #555; max-width: 220px; word-break: break-all; }
+  img { display: block; max-width: 402px; }
+</style>
+</head>
+<body>
+<h2>Harita arka planı ve ikonlar</h2>
+<div class="row" id="r1"></div>
+<h2>Düğümler ve etiketler</h2>
+<div class="row" id="r2"></div>
+<h2>Bitmiş hâl ekleri</h2>
+<div class="row" id="r3"></div>
+<script>
+const base = "cpu-kilitli/";
+const doneBase = "cpu-bitme/";
+const groups = [
+  ["r1", base, ["image 11.svg", "image 12.svg", "Rectangle 10.svg", "Rectangle 13.svg", "Rectangle 14.svg", "Arrow 1.svg"]],
+  ["r2", base, ["Group 1.svg", "Group 2.svg", "Group 3.svg", "Group 4.svg", "Group 5.svg", "Group 6.svg", "Group 7.svg", "Cpu Zamanlama Rehberi.svg", "CPU Zamanlama.svg", "FIFO-SJF-STCF-MLFQ.svg", "Ünite 1.svg"]],
+  ["r3", doneBase, ["4/4.svg", "image 13.svg", "image 14.svg", "image 15.svg"]],
+];
+for (const [id, dir, files] of groups) {
+  const host = document.getElementById(id);
+  for (const f of files) {
+    const fig = document.createElement("figure");
+    const img = document.createElement("img");
+    img.src = dir + f;
+    img.alt = f;
+    const cap = document.createElement("figcaption");
+    cap.textContent = (dir === doneBase ? "bitme/" : "kilitli/") + f;
+    fig.append(img, cap);
+    host.append(fig);
+  }
+}
+</script>
+</body>
+</html>

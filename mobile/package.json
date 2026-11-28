@@ -1,0 +1,27 @@
+{
+  "name": "lupos-mobile",
+  "version": "1.0.0",
+  "main": "index.js",
+  "dependencies": {
+    "expo": "~58.1.0",
+    "expo-asset": "~58.0.21",
+    "expo-file-system": "~58.0.15",
+    "expo-status-bar": "~58.0.5",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-webview": "14.0.1"
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "sync:web": "node scripts/sync-web-assets.mjs",
+    "prestart": "npm run sync:web",
+    "preandroid": "npm run sync:web",
+    "preios": "npm run sync:web",
+    "prebuild:apk": "npm run sync:web",
+    "build:apk": "npx eas-cli@latest build --platform android --profile preview"
+  },
+  "private": true
+}

@@ -1,0 +1,8 @@
+# Node and Expo build output
+**/node_modules/
+**/.expo/
+**/dist/
+**/web-build/
+mobile/.claude/
+mobile/android/
+mobile/ios/

@@ -1,0 +1,61 @@
+﻿<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Duran ile İşletim Sistemleri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles-map.css?v=12">
+<link rel="stylesheet" href="styles-labs.css?v=12">
+<link rel="stylesheet" href="styles-figma.css?v=12">
+<link rel="icon" href="assets/poses/happy.webp">
+</head>
+<body data-screen="home">
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/poses/idle.webp" alt="" class="brand-pet">
+      <div class="brand-txt">
+        <b>Lupos</b>
+      </div>
+    </div>
+    <div class="stats">
+      <button type="button" class="stat sound-btn" id="btnSound" title="Ses efektlerini aç / kapat" aria-label="Ses efektleri">🔊</button>
+      <span class="stat" id="statStreak" title="Günlük seri">🔥 <b>0</b></span>
+      <span class="stat" id="statXp" title="Toplam XP">⚡ <b>0</b></span>
+      <span class="stat" id="statHearts" title="Kalp">❤️ <b>5</b></span>
+      <button type="button" class="stat icon-stat" id="btnSettings" title="Ayarlar" aria-label="Ayarlar">⚙️</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Duran: büyük ekranda sağ boşlukta, küçük ekranda içerik üstünde çakışmadan yaşar -->
+    <div id="mascot" class="mascot" data-state="idle">
+      <div class="bubble" id="mascotBubble">Merhaba! Ben Duran, laboratuvar asistanın 🐺</div>
+      <button type="button" class="mascot-min" id="mascotMin" title="Duran'ı küçült / büyüt" aria-label="Duran'ı küçült">−</button>
+      <img id="mascotImg" src="assets/poses/idle.webp" alt="Duran" title="Duran'a dokun">
+    </div>
+
+    <section id="screen-home" class="screen active"></section>
+    <section id="screen-unit" class="screen"></section>
+    <section id="screen-learn" class="screen"></section>
+    <section id="screen-quiz" class="screen"></section>
+    <section id="screen-lab" class="screen"></section>
+  </main>
+</div>
+
+<div id="overlay" class="overlay hidden"></div>
+<div id="onboard" class="onboard hidden" role="dialog" aria-modal="true" aria-label="Lupos'a hoş geldin"></div>
+
+<script src="course.js?v=12"></script>
+<script src="learn.js?v=12"></script>
+<script src="app.js?v=12"></script>
+<script src="labs/sched.js?v=12"></script>
+<script src="labs/paging.js?v=12"></script>
+<script src="labs/deadlock.js?v=12"></script>
+</body>
+</html>
