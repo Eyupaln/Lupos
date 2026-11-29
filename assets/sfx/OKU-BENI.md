@@ -6,7 +6,7 @@ sayfayı yenilemen yeterli; kod değiştirmen gerekmez.
 > Dosya yoksa uygulama sessiz devam eder, hata vermez. Yani istediğin sesi
 > ekleyip istemediğini sonra da ekleyebilirsin.
 
-## Zaten var olan sesler
+## Uygulamadaki sesler
 
 | Dosya | Ne zaman çalar |
 |---|---|
@@ -19,56 +19,39 @@ sayfayı yenilemen yeterli; kod değiştirmen gerekmez.
 | `error.wav` | Yanlış cevap / hata |
 | `boost.wav` | Rozet / ödül |
 | `win.wav` | Bölüm bitince |
+| `coin.wav` | XP kazanınca |
+| `levelup.wav` | Ders ilk kez bitince |
+| `unlock.wav` | Yeni ders açılınca |
+| `heart.wav` | Yanlış cevapta kalp gidince |
+| `swoosh.wav` | Ekran geçişinde |
+| `toggle.wav` | Ayar anahtarı aç/kapa |
 
-## Yeni eklenen sesler (indirilecekler)
+## Ses kaynağı ve lisans
 
-Aşağıdaki dosyaları **aynı isimle** `assets/sfx/` içine koy. `.wav` veya `.mp3`
-olabilir; uygulama önce `.wav`, yoksa `.mp3` arar.
+Kısa arayüz efektleri, Kenney'nin [Interface Sounds](https://kenney.nl/assets/interface-sounds)
+paketinden seçilip WAV formatına dönüştürüldü:
 
-| Dosya | Ne zaman çalar | Öneri |
-|---|---|---|
-| `coin.wav` / `coin.mp3` | XP kazanınca | Kısa, parlak “coin toplama” sesi (0.2–0.5 sn) |
-| `levelup.wav` / `levelup.mp3` | Ders ilk kez bitince | Kısa başarı fanfarı (0.8–1.5 sn) |
-| `unlock.wav` / `unlock.mp3` | Yeni ders kilidi açılınca | “Kilit açıldı” / sihirli geçiş (0.5–1 sn) |
-| `heart.wav` / `heart.mp3` | Yanlış cevapta kalp gidince | Yumuşak “can kaybı” veya kalp atışı (0.3–0.6 sn) |
-| `swoosh.wav` / `swoosh.mp3` | Ekran geçişinde | Kısa whoosh / sayfa geçişi (0.2–0.4 sn) |
-| `toggle.wav` / `toggle.mp3` | Ayar anahtarı aç/kapa | Küçük “tık” / switch sesi (0.1–0.25 sn) |
-
-### Nereden indirebilirim? (ücretsiz)
-
-- **Pixabay Sound Effects** — <https://pixabay.com/sound-effects/>  
-  Lisansı rahat, çoğu ses için atıf gerekmez.
-- **Mixkit** — <https://mixkit.co/free-sound-effects/>  
-  Ücretsiz, kısa UI sesleri güçlü.
-- **Freesound** — <https://freesound.org/>  
-  Arama yaparken **CC0** filtresini seç.
-- **Zapsplat** — <https://www.zapsplat.com/>  
-  Ücretsiz hesap; bazı seslerde atıf ister.
-
-### Ararken kullanabileceğin terimler
-
-| Ses | Arama terimleri |
+| Uygulama dosyası | Paketteki kaynak |
 |---|---|
-| coin | `coin pickup`, `coin collect`, `retro coin` |
-| levelup | `level up`, `success fanfare`, `achievement` |
-| unlock | `unlock`, `key unlock`, `magic unlock` |
-| heart | `heartbeat`, `life lost`, `damage`, `wrong buzzer` |
-| swoosh | `whoosh`, `swoosh`, `page turn`, `ui transition` |
-| toggle | `switch click`, `toggle`, `ui click`, `button tick` |
+| `click.wav` | `click_001.ogg` |
+| `select.wav` | `select_001.ogg` |
+| `open.wav` | `open_001.ogg` |
+| `back.wav` | `back_003.ogg` |
+| `step.wav` | `tick_004.ogg` |
+| `correct.wav` | `confirmation_001.ogg` |
+| `error.wav` | `error_001.ogg` |
+| `boost.wav` | `bong_001.ogg` |
+| `coin.wav` | `pluck_001.ogg` |
+| `toggle.wav` | `toggle_001.ogg` |
 
-### Teknik öneriler
+Paket **Creative Commons Zero (CC0)** lisanslıdır; kişisel, eğitim ve ticari
+projelerde kullanılabilir. Atıf zorunlu değildir; ses sanatçısı Kenney ve
+[kenney.nl](https://kenney.nl) nezaket gereği belirtilmiştir. `levelup.wav`,
+`unlock.wav`, `heart.wav`, `swoosh.wav` ve `win.wav` mevcut efektler olarak
+korunmuştur.
 
-- Süre: çok uzun olmasın (genelde **0.1–1.5 sn**).
-- Format: `.wav` (44.1 kHz, 16-bit) veya `.mp3`.
-- Ses seviyesi: kısık tut; uygulama zaten kendi seviyesini uygular.
-- Aynı isimli eski dosya varsa üzerine yaz.
+## Sesleri değiştirmek
 
-## Var olan sesleri değiştirmek istersen
-
-Aynı isimle (`click.wav`, `correct.wav`, ...) yeni dosya koyman yeterli.
-Uygulama açılışta bunları yeniden yükler.
-
-## İpucu
-
-Tüm sesleri tek seferde indirmek zorunda değilsin. Önce `coin`, `levelup` ve
-`unlock` ile başla; en çok fark edilenler bunlar.
+Aynı isimli `.wav` dosyasını `assets/sfx/` içine koyup değiştirmen yeterli.
+Uygulama açılışta sesleri yeniden yükler. Mobil paketin güncellenmesi için
+`mobile` klasöründe `npm run sync:web` komutunu da çalıştır.
