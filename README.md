@@ -1,7 +1,7 @@
 # Lupos
 
 Interactive Turkish-language operating-systems lessons and labs. The original browser app is in the project root; `mobile/` contains the Expo Go and Android APK project.
-
+https://eyupaln.github.io/Lupos/
 ## Run on Expo Go
 
 ```powershell
