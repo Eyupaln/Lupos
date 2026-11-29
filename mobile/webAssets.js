@@ -1,4 +1,4 @@
-export const WEB_BUNDLE_VERSION = 'c39bc1cb7f091b0f61c6';
+export const WEB_BUNDLE_VERSION = '7de1bddf1087978091a5';
 
 export const WEB_ASSETS = [
   { path: "app.js", module: require('./web-assets/app.js.txt') },
@@ -67,7 +67,9 @@ export const WEB_ASSETS = [
   { path: "assets/sfx/toggle.wav", module: require('./web-assets/assets/sfx/toggle.wav.txt') },
   { path: "assets/sfx/unlock.wav", module: require('./web-assets/assets/sfx/unlock.wav.txt') },
   { path: "assets/sfx/win.wav", module: require('./web-assets/assets/sfx/win.wav.txt') },
+  { path: "content-az.js", module: require('./web-assets/content-az.js.txt') },
   { path: "course.js", module: require('./web-assets/course.js.txt') },
+  { path: "i18n.js", module: require('./web-assets/i18n.js.txt') },
   { path: "index.html", module: require('./web-assets/index.html.txt') },
   { path: "labs/deadlock.js", module: require('./web-assets/labs/deadlock.js.txt') },
   { path: "labs/paging.js", module: require('./web-assets/labs/paging.js.txt') },

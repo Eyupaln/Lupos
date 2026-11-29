@@ -4,7 +4,7 @@
 //  Yeni soru/ünite eklemek için sadece bu dosya yeterli.
 // ============================================================
 
-const COURSE = {
+const COURSE_TR = {
   units: [
     {
       id: "cpu",
@@ -255,6 +255,29 @@ const COURSE = {
   ],
 };
 
-const ALL_LESSONS = COURSE.units.flatMap((u) =>
-  u.lessons.map((l) => ({ ...l, unitId: u.id, unitTitle: u.title }))
-);
+// Dil "az" seçilibsə, tam Azərbaycanca kurs məzmununu istifadə et.
+function pickCourse() {
+  return (
+    window.LuposI18n &&
+    window.LuposI18n.language === "az" &&
+    window.LUPOS_AZ_CONTENT &&
+    window.LUPOS_AZ_CONTENT.course
+  ) ? window.LUPOS_AZ_CONTENT.course : COURSE_TR;
+}
+
+function buildAllLessons() {
+  return COURSE.units.flatMap((u) =>
+    u.lessons.map((l) => ({ ...l, unitId: u.id, unitTitle: u.title }))
+  );
+}
+
+let COURSE = pickCourse();
+let ALL_LESSONS = buildAllLessons();
+
+// Dil dəyişəndə app.js bu funksiyanı çağırır.
+window.LuposCourse = {
+  refresh() {
+    COURSE = pickCourse();
+    ALL_LESSONS = buildAllLessons();
+  },
+};

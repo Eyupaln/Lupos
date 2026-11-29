@@ -37,6 +37,10 @@ function defaults() {
     badges: [],
     freeMode: false, // sunum / serbest mod: tüm dersleri açar
     muted: false,
+    dailyGoals: ["lesson", "quiz", "lab"],
+    dailyGoalIndex: 0,
+    dailyGoalPending: null,
+    dailyGoalsKey: todayKey(),
     greetDay: null,   // maskot balonu günde yalnızca bir kez açılır
     stats: { correct: 0, wrong: 0, runs: 0, faults: 0, deadlocks: 0 },
   };
@@ -55,6 +59,11 @@ let S = (() => {
   const t = todayKey();
   if (S.dayKey !== t) { S.dayKey = t; S.dayXp = 0; }
   if (S.heartsDay !== t) { S.heartsDay = t; S.hearts = CFG.heartsMax; }
+  if (S.dailyGoalsKey !== t) {
+    S.dailyGoalsKey = t;
+    S.dailyGoalIndex = 0;
+    S.dailyGoalPending = null;
+  }
 })();
 
 function save() {
@@ -310,6 +319,7 @@ function addXp(n) {
   S.dayXp += n;
   save();
   drawStats();
+  checkDailyGoals();
   if (n > 0) SFX.play("coin", 0.32);
 }
 
@@ -321,6 +331,51 @@ function touchDay() {
   save();
   drawStats();
   if (S.streak > 1) setTimeout(() => Mascot.set("excited", `${S.streak} günlük seri! 🔥`), 800);
+}
+
+const DAILY_GOALS = {
+  lesson: { title: "1 ders tamamla", short: "Bir ders", xp: 15 },
+  quiz: { title: "1 quiz tamamla", short: "Bir quiz", xp: 20 },
+  lab: { title: "1 laboratuvar tamamla", short: "Bir laboratuvar", xp: 30 },
+  xp: { title: "30 XP kazan", short: "30 XP", xp: 30 },
+};
+
+function dailyGoalProgress(goal) {
+  const t = todayKey();
+  if (goal === "xp") return Math.min(S.dayXp, 30);
+  if (goal === "lesson") return ALL_LESSONS.filter((l) => S.done[l.id] && (S.doneAt || {})[l.id] === t).length;
+  if (goal === "quiz") return ALL_LESSONS.filter((l) => l.kind === "quiz" && S.done[l.id] && (S.doneAt || {})[l.id] === t).length;
+  if (goal === "lab") return ALL_LESSONS.filter((l) => l.kind === "lab" && S.done[l.id] && (S.doneAt || {})[l.id] === t).length;
+  return 0;
+}
+
+function dailyGoalThreshold(goal) {
+  return goal === "xp" ? 30 : 1;
+}
+
+function dailyGoalsOverallPct() {
+  const goals = Array.isArray(S.dailyGoals) ? S.dailyGoals : [];
+  if (!goals.length) return 0;
+  if (S.dailyGoalIndex >= goals.length) return 1;
+
+  let totalProgress = S.dailyGoalIndex;
+  const activeGoal = goals[S.dailyGoalIndex];
+  if (activeGoal) {
+    totalProgress += Math.min(1, dailyGoalProgress(activeGoal) / dailyGoalThreshold(activeGoal));
+  }
+  return Math.min(1, totalProgress / goals.length);
+}
+
+function checkDailyGoals() {
+  const goals = Array.isArray(S.dailyGoals) ? S.dailyGoals : [];
+  if (!goals.length) return;
+  if (S.dailyGoalIndex >= goals.length) return;
+  const goal = goals[S.dailyGoalIndex];
+  if (S.dailyGoalPending === S.dailyGoalIndex) return;
+  if (dailyGoalProgress(goal) >= dailyGoalThreshold(goal)) {
+    S.dailyGoalPending = S.dailyGoalIndex;
+    save();
+  }
 }
 
 function completeLesson(lesson) {
@@ -351,10 +406,23 @@ function badge(id, title) {
 let _labCleanup = null;
 let _introTimer = null;
 let _curScreen = "home";
+let _loaderTimer = null;
+
+function showAppLoader(ms = 260) {
+  const loader = $("#appLoader");
+  if (!loader) return;
+  clearTimeout(_loaderTimer);
+  loader.classList.remove("hidden");
+  loader.classList.add("visible");
+  _loaderTimer = setTimeout(() => {
+    loader.classList.remove("visible");
+  }, ms);
+}
 
 function go(screen) {
   if (screen !== _curScreen) {
     SFX.play("swoosh", 0.18);
+    showAppLoader();
     _curScreen = screen;
   }
   clearTimeout(_introTimer);
@@ -366,7 +434,9 @@ function go(screen) {
   // ekran değişirken önceki laboratuvarın kılavuz/onay penceresi açık kalmasın
   const staleOverlay = $("#overlay");
   if (staleOverlay && !staleOverlay.classList.contains("hidden")) staleOverlay.className = "overlay hidden";
-  if (screen !== "unit") delete document.body.dataset.unitTheme;
+  if (!["unit", "learn", "quiz", "lab"].includes(screen)) {
+    delete document.body.dataset.unitTheme;
+  }
   document.body.dataset.screen = screen;
   $$(".screen").forEach((s) => s.classList.remove("active"));
   $(`#screen-${screen}`).classList.add("active");
@@ -457,14 +527,24 @@ window.addEventListener("resize", () => {
   if (document.body.dataset.screen === "unit") drawMapPaths();
 });
 
-// Günlük hedef listesi: bugün bitirilenler (en çok 2) + sıradaki dersler
+// Kullanıcının seçtiği günlük hedefler, sırayla tamamlanır.
 function goalChecksHtml() {
-  const t = todayKey();
-  const doneToday = ALL_LESSONS.filter((l) => S.done[l.id] && (S.doneAt || {})[l.id] === t).slice(-2);
-  const upcoming = ALL_LESSONS.filter((l) => !S.done[l.id]).slice(0, 2);
-  const items = [...doneToday.map((l) => ({ l, on: true })), ...upcoming.map((l) => ({ l, on: false }))].slice(0, 2);
-  if (!items.length) return `<li class="on"><i>✓</i><span>Tüm dersler tamamlandı</span></li>`;
-  return items.map(({ l, on }) => `<li class="${on ? "on" : ""}"><i>${on ? "✓" : ""}</i><span>${l.title}</span></li>`).join("");
+  const goals = Array.isArray(S.dailyGoals) ? S.dailyGoals : [];
+  if (!goals.length) return `<li><i></i><span>Ayarlardan hedef seç</span></li>`;
+  if (S.dailyGoalIndex >= goals.length) {
+    return `<li class="on"><i>✓</i><span>Tüm günlük hedefler tamamlandı</span></li>`;
+  }
+  return goals.map((goal, index) => {
+    const done = index < S.dailyGoalIndex;
+    const current = index === S.dailyGoalIndex;
+    const progress = current ? dailyGoalProgress(goal) : 0;
+    const threshold = dailyGoalThreshold(goal);
+    const detail = current && threshold > 1 ? ` ${progress}/${threshold}` : "";
+    return `<li class="${done ? "on" : current ? "current" : ""}">
+      <i>${done ? "✓" : current ? "•" : ""}</i>
+      <span>${DAILY_GOALS[goal].title}${detail}</span>
+    </li>`;
+  }).join("");
 }
 
 // Başarımlar: tasarımdaki 4 renkli halka
@@ -508,7 +588,7 @@ function renderHome() {
   const host = $("#screen-home");
   const total = ALL_LESSONS.length;
   const doneCount = ALL_LESSONS.filter((l) => S.done[l.id]).length;
-  const pct = Math.min(1, S.dayXp / CFG.dayGoal);
+  const pct = dailyGoalsOverallPct();
   const pctTxt = Math.round(pct * 100);
   const allDone = doneCount >= total;
   const name = esc(S.name || "Kaşif");
@@ -811,9 +891,67 @@ function renderUnit() {
 // ------------------------------------------------------------
 //  AYARLAR  (Serbest mod · Ses · İlerlemeyi sıfırla)
 // ------------------------------------------------------------
+const BADGE_TITLES = {
+  "kıyaslama": "Algoritma Kıyasçısı",
+  "mlfq": "Kuyruk Ustası",
+  "tlb": "TLB Kâşifi",
+  "deadlock-maker": "Deadlock Yaratıcısı",
+  "semafor": "Semafor Ustası",
+  "coffman": "Koşul Kırıcı",
+};
+
 function closeOverlay() {
   $("#overlay").className = "overlay hidden";
 }
+
+function languagePickerMarkup(className = "") {
+  const language = window.LuposI18n.language;
+  return `
+    <div class="language-picker ${className}" role="group" aria-label="Dil seçimi">
+      <div class="language-picker-copy">
+        <b>Dil</b>
+        <small>Uygulama dilini seç.</small>
+      </div>
+      <div class="language-options">
+        <button type="button" class="language-option" data-language="tr" aria-pressed="${language === "tr"}">🇹🇷 Türkçe</button>
+        <button type="button" class="language-option" data-language="az" aria-pressed="${language === "az"}">🇦🇿 Azərbaycanca</button>
+      </div>
+    </div>`;
+}
+
+function syncLanguagePickers() {
+  $$("[data-language]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.language === window.LuposI18n.language));
+  });
+}
+
+function bindLanguagePickers(root) {
+  $$("[data-language]", root).forEach((button) => {
+    button.onclick = () => window.LuposI18n.setLanguage(button.dataset.language);
+  });
+  syncLanguagePickers();
+}
+
+document.addEventListener("lupos-language-change", () => {
+  syncLanguagePickers();
+  if (window.LuposCourse) window.LuposCourse.refresh();
+  if (window.LuposLearn) window.LuposLearn.refresh();
+
+  // Tanıtım ekranı açıksa yalnızca metinleri güncelle.
+  const onboard = $("#onboard");
+  if (onboard && !onboard.classList.contains("hidden")) return;
+
+  const ov = $("#overlay");
+  const settingsOpen = ov && !ov.classList.contains("hidden") && !!$(".settings", ov);
+
+  const screen = document.body.dataset.screen;
+  if (screen === "unit" && _unitId) renderUnit();
+  else if (screen === "home") renderHome();
+  else go("home");
+
+  if (settingsOpen) openSettings();
+  else if (ov && !ov.classList.contains("hidden")) closeOverlay();
+});
 
 function openSettings() {
   const ov = $("#overlay");
@@ -837,6 +975,22 @@ function openSettings() {
         <button class="btn primary" id="setNameSave">Kaydet</button>
       </div>
 
+      ${languagePickerMarkup("settings-language")}
+
+      <div class="daily-goal-picker">
+        <div class="daily-goal-head">
+          <b>Günlük hedefler</b>
+          <small>Hangi sırayla tamamlanacağını seç.</small>
+        </div>
+        <div class="daily-goal-options" id="dailyGoalOptions">
+          ${["lesson","quiz","lab","xp"].map((id) => `
+            <button type="button" class="daily-goal-option ${(S.dailyGoals || []).includes(id) ? "selected" : ""}" data-daily-goal="${id}" aria-pressed="${(S.dailyGoals || []).includes(id)}">
+              <span>${id === "lesson" ? "📖" : id === "quiz" ? "🧠" : id === "lab" ? "🧪" : "⚡"}</span>
+              <b>${DAILY_GOALS[id].title}</b>
+            </button>`).join("")}
+        </div>
+      </div>
+
       <div class="set-row">
         <div>
           <b>Serbest mod</b>
@@ -858,7 +1012,7 @@ function openSettings() {
         <b>Rozetler <span>${S.badges.length}</span></b>
         <div class="chips">
           ${S.badges.length
-            ? S.badges.map((b) => `<span class="chip active">🏅 ${b}</span>`).join("")
+            ? S.badges.map((b) => `<span class="chip active">🏅 ${BADGE_TITLES[b] || b}</span>`).join("")
             : `<span class="hint">Henüz rozet yok. Laboratuvarları bitirince kazanırsın.</span>`}
         </div>
       </div>
@@ -869,6 +1023,31 @@ function openSettings() {
       <button class="btn ghost wide" id="setClose">Kapat</button>
     </div>`;
 
+  bindLanguagePickers(ov);
+  $$("[data-daily-goal]", ov).forEach((button) => {
+    button.onclick = () => {
+      const id = button.dataset.dailyGoal;
+      let goals = Array.isArray(S.dailyGoals) ? [...S.dailyGoals] : [];
+      if (goals.includes(id)) {
+        goals = goals.filter((item) => item !== id);
+      } else if (goals.length < 3) {
+        goals.push(id);
+      } else {
+        toast("En fazla 3 günlük hedef seçebilirsin");
+        return;
+      }
+      S.dailyGoals = goals;
+      S.dailyGoalIndex = 0;
+      S.dailyGoalPending = null;
+      save();
+      $$("[data-daily-goal]", ov).forEach((b) => {
+        const selected = goals.includes(b.dataset.dailyGoal);
+        b.classList.toggle("selected", selected);
+        b.setAttribute("aria-pressed", String(selected));
+      });
+      renderHome();
+    };
+  });
   $("#setCloseX").onclick = closeOverlay;
   $("#setClose").onclick = closeOverlay;
   const saveName = () => {
@@ -946,6 +1125,13 @@ function confirmReset() {
 // ------------------------------------------------------------
 //  DERS AÇMA
 // ------------------------------------------------------------
+function applyLessonTheme(lesson) {
+  const unit = lesson.unitId || COURSE.units.find((u) => u.lessons.some((l) => l.id === lesson.id))?.id;
+  if (unit === "mem" || unit === "conc" || unit === "cpu") {
+    document.body.dataset.unitTheme = unit;
+  }
+}
+
 function openLesson(id) {
   const lesson = ALL_LESSONS.find((l) => l.id === id);
   if (!lesson) return;
@@ -955,6 +1141,7 @@ function openLesson(id) {
     toast("🔒 Bu ders henüz kilitli");
     return;
   }
+  applyLessonTheme(lesson);
   SFX.play("open");
   if (lesson.kind === "learn") startLearn(lesson);
   else if (lesson.kind === "quiz") startQuiz(lesson);
@@ -1004,12 +1191,12 @@ function renderLearn() {
     if (!last) {
       L.i++; L.dir = 1; renderLearn();
       if (L.i % 2 === 1) Mascot.say(pick("learnMid"), 3600);
-      window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       Mascot.set("excited", pick("learnEnd"));
       completeLesson(L.lesson);
     }
   };
+  window.scrollTo(0, 0);
 }
 
 // ------------------------------------------------------------
@@ -1056,7 +1243,10 @@ function renderQuiz() {
   `;
 
   $("#qClose").onclick = () => {
-    if (confirm("Dersten çıkılsın mı? İlerleme kaydedilmez.")) go(_unitId ? "unit" : "home");
+    const leave = window.LuposI18n.language === "az"
+      ? "Dərsdən çıxılsın? İrəliləyiş yadda saxlanmır."
+      : "Dersten çıkılsın mı? İlerleme kaydedilmez.";
+    if (confirm(leave)) go(_unitId ? "unit" : "home");
   };
 
   $$("#opts .opt").forEach((b) => {
@@ -1130,10 +1320,13 @@ function finishQuiz() {
   const bonus = acc === 1 ? 10 : 0;
   const first = !S.done[Q.lesson.id];
   S.done[Q.lesson.id] = true;
+  S.doneAt = S.doneAt || {};
+  S.doneAt[Q.lesson.id] = todayKey();
   if (first) markUnlock(Q.lesson);
   touchDay();
   if (first) addXp(Q.lesson.xp + bonus);
   save();
+  checkDailyGoals();
   showResult(Q.lesson, first, { acc, extra: bonus });
 }
 
@@ -1225,13 +1418,15 @@ function showResult(lesson, first, extra = {}) {
   const acc = extra.acc != null ? Math.round(extra.acc * 100) : 100;
   const state = acc >= 80 ? "excited" : acc >= 50 ? "happy" : "sad";
   const xp = first ? lesson.xp + (extra.extra || 0) : 0;
+  const goalIndex = S.dailyGoalPending;
+  const goalCompleted = goalIndex != null && goalIndex === S.dailyGoalIndex;
 
   ov.className = "overlay";
   ov.innerHTML = `
     <div class="sheet">
-      <img src="assets/poses/${state}.webp" alt="">
-      <h2>${isLearn ? "Rehber tamam!" : acc >= 80 ? "Süpersin!" : acc >= 50 ? "İyi gidiyorsun" : "Biraz daha pratik"}</h2>
-      <p>${lesson.title} · ${first ? "ilk tamamlama" : "tekrar"}</p>
+      ${goalCompleted ? '<div class="flame-sticker" aria-label="Günlük hedef tamamlandı"><span>🔥</span><i></i></div>' : `<img src="assets/poses/${state}.webp" alt="">`}
+      <h2>${goalCompleted ? "Günlük hedef tamamlandı!" : isLearn ? "Rehber tamam!" : acc >= 80 ? "Süpersin!" : acc >= 50 ? "İyi gidiyorsun" : "Biraz daha pratik"}</h2>
+      <p>${goalCompleted ? DAILY_GOALS[S.dailyGoals[goalIndex]].title : `${lesson.title} · ${first ? "ilk tamamlama" : "tekrar"}`}</p>
       <div class="chips2">
         <span><b id="xpNum">+${xp}</b>XP</span>
         ${isLearn ? "" : `<span><b>%${acc}</b>doğruluk</span>`}
@@ -1245,6 +1440,11 @@ function showResult(lesson, first, extra = {}) {
   if (xp) countUp($("#xpNum"), xp);
   if (acc >= 80) confetti();
   $("#ovNext").onclick = () => {
+    if (goalCompleted) {
+      S.dailyGoalIndex = goalIndex + 1;
+      S.dailyGoalPending = null;
+      save();
+    }
     ov.className = "overlay hidden";
     go(allCourseDone ? "home" : _unitId ? "unit" : "home");
     const unit = COURSE.units.find((x) => x.lessons.some((l) => l.id === lesson.id));
@@ -1303,46 +1503,93 @@ function showOnboarding() {
   const el = $("#onboard");
   if (!el) return;
   _onboarding = true;
-  el.className = "onboard splash";
-  el.innerHTML = `
-    <div class="ob-inner">
-      <img class="ob-wolf" src="assets/figma/lupo-idle.png" alt="Lupo">
-      <div class="ob-title">Lupos</div>
-      <form class="ob-form" id="obForm" autocomplete="off">
-        <input id="obName" type="text" maxlength="20" placeholder="adını yaz…" aria-label="Adın" enterkeyhint="go">
-        <button class="ob-send" type="submit">Gönder</button>
-      </form>
-    </div>`;
-  const form = $("#obForm");
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const v = ($("#obName").value || "").trim().slice(0, 20);
-    if (!v) {
-      $("#obName").focus();
-      SFX.play("error");
+  let step = 0;
+
+  function renderStep() {
+    el.className = "onboard";
+    if (step === 0) {
+      el.innerHTML = `
+        <div class="ob-inner ob-welcome">
+          <img class="ob-wolf ob-wolf-enter" src="assets/poses/happy.webp" alt="Duran">
+          <div class="ob-copy"><b>Merhaba, ben Duran!</b><p>İşletim sistemlerini küçük adımlarla birlikte öğreneceğiz.</p></div>
+          <label class="ob-name-label" for="obName">Adın nedir?</label>
+          <form class="ob-form" id="obForm" autocomplete="off">
+            <input id="obName" type="text" maxlength="20" value="${esc(S.name)}" placeholder="Adını yaz…" aria-label="Adın" enterkeyhint="go">
+            ${languagePickerMarkup("onboard-language")}
+            <button class="ob-send" type="submit">Devam</button>
+          </form>
+        </div>`;
+      bindLanguagePickers(el);
+      $("#obForm").onsubmit = (event) => {
+        event.preventDefault();
+        const v = ($("#obName").value || "").trim().slice(0, 20);
+        if (!v) { $("#obName").focus(); SFX.play("error"); return; }
+        if (!window.LuposI18n.hasChoice()) window.LuposI18n.setLanguage(window.LuposI18n.language);
+        S.name = v;
+        save();
+        step = 1;
+        renderStep();
+      };
+      setTimeout(() => { if (!S.name) $("#obName")?.focus(); }, 300);
       return;
     }
-    S.name = v;
-    save();
-    SFX.play("levelup", 0.5);
-    _onboarding = false;
-    el.classList.add("closing");
-    setTimeout(() => { el.className = "onboard hidden"; }, 320);
-    renderHome();
-    toast("Hoş geldin, " + v + "! 🐺");
-  });
-  // tanıtım → isim ekranı
-  setTimeout(() => {
-    if (!_onboarding || !el.classList.contains("splash")) return;
-    el.classList.remove("splash");
-    setTimeout(() => {
-      const i = $("#obName");
-      if (i && !S.name) i.focus();
-    }, 460);
-  }, 1400);
-  el.onclick = () => {
-    if (el.classList.contains("splash")) el.classList.remove("splash");
-  };
+    if (step === 1) {
+      el.innerHTML = `
+        <div class="ob-inner ob-goals">
+          <img class="ob-wolf ob-wolf-enter" src="assets/poses/thinking.webp" alt="Duran">
+          <div class="ob-copy"><b>Bugünlük hedefini belirle</b><p>En fazla 3 hedef seç. Hedefler sırayla tamamlanacak.</p></div>
+          <div class="ob-goal-options">
+            ${["lesson","quiz","lab","xp"].map((id) => `
+              <button type="button" class="ob-goal-option ${(S.dailyGoals || []).includes(id) ? "selected" : ""}" data-ob-goal="${id}" aria-pressed="${(S.dailyGoals || []).includes(id)}">
+                <span>${id === "lesson" ? "📖" : id === "quiz" ? "🧠" : id === "lab" ? "🧪" : "⚡"}</span><b>${DAILY_GOALS[id].title}</b>
+              </button>`).join("")}
+          </div>
+          <button class="ob-send" id="obGoalsNext">Devam</button>
+        </div>`;
+      $$("[data-ob-goal]", el).forEach((button) => {
+        button.onclick = () => {
+          const id = button.dataset.obGoal;
+          let goals = Array.isArray(S.dailyGoals) ? [...S.dailyGoals] : [];
+          if (goals.includes(id)) goals = goals.filter((item) => item !== id);
+          else if (goals.length < 3) goals.push(id);
+          else { toast("En fazla 3 günlük hedef seçebilirsin"); return; }
+          S.dailyGoals = goals;
+          save();
+          $$("[data-ob-goal]", el).forEach((b) => {
+            const selected = goals.includes(b.dataset.obGoal);
+            b.classList.toggle("selected", selected);
+            b.setAttribute("aria-pressed", String(selected));
+          });
+        };
+      });
+      $("#obGoalsNext").onclick = () => { step = 2; renderStep(); };
+      return;
+    }
+    el.innerHTML = `
+      <div class="ob-inner ob-tour">
+        <img class="ob-wolf ob-wolf-enter" src="assets/poses/excited.webp" alt="Duran">
+        <div class="ob-copy"><b>Nasıl çalışıyoruz?</b><p>Rehber kartlarını oku, quizlerle bilgini ölç ve laboratuvarlarda sistemi canlı izle.</p></div>
+        <div class="ob-tour-list">
+          <div><span>📖</span><b>Rehber</b><small>Konuyu kısa kartlarla öğren.</small></div>
+          <div><span>🧠</span><b>Quiz</b><small>Cevaplarını kontrol et ve tekrar et.</small></div>
+          <div><span>🧪</span><b>Laboratuvar</b><small>Parametreleri değiştirip canlı dene.</small></div>
+        </div>
+        <button class="ob-send" id="obFinish">Başlayalım</button>
+      </div>`;
+    $("#obFinish").onclick = () => {
+      S.dailyGoalIndex = 0;
+      S.dailyGoalPending = null;
+      S.dailyGoalsKey = todayKey();
+      save();
+      SFX.play("levelup", 0.5);
+      _onboarding = false;
+      el.classList.add("closing");
+      setTimeout(() => { el.className = "onboard hidden"; }, 320);
+      renderHome();
+      toast("Hoş geldin, " + S.name + "! 🐺");
+    };
+  }
+  renderStep();
 }
 
 // ------------------------------------------------------------
@@ -1366,7 +1613,12 @@ syncSoundBtn();
 
 drawStats();
 go("home");
-if (!S.name) showOnboarding();
+showAppLoader(1100);
+setTimeout(() => {
+  const loader = $("#appLoader");
+  if (loader) loader.classList.add("hidden");
+}, 1120);
+if (!S.name || !window.LuposI18n.hasChoice()) showOnboarding();
 
 // Maskot balonu yalnızca günün ilk girişinde açılır; sonra yer kaplamaz.
 const firstToday = S.greetDay !== todayKey();

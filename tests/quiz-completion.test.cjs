@@ -15,7 +15,9 @@ test("quiz awards XP and marks first completion only once", () => {
   const lesson = { id: "cpu-quiz", xp: 20 };
   const context = {
     Q: { correct: 4, total: 4, lesson },
-    S: { done: {} },
+    S: { done: {}, doneAt: {} },
+    todayKey() { return "2026-11-29"; },
+    checkDailyGoals() {},
     markUnlock() {
       unlocks += 1;
     },

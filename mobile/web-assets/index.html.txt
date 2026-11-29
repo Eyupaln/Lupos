@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="styles.css?v=12">
 <link rel="stylesheet" href="styles-map.css?v=12">
 <link rel="stylesheet" href="styles-labs.css?v=12">
-<link rel="stylesheet" href="styles-figma.css?v=12">
+<link rel="stylesheet" href="styles-figma.css?v=13">
 <link rel="icon" href="assets/poses/happy.webp">
 </head>
 <body data-screen="home">
@@ -50,12 +50,19 @@
 
 <div id="overlay" class="overlay hidden"></div>
 <div id="onboard" class="onboard hidden" role="dialog" aria-modal="true" aria-label="Lupos'a hoş geldin"></div>
+<div id="appLoader" class="app-loader" aria-live="polite" aria-label="Yükleniyor">
+  <div class="loader-mascot"><img src="assets/poses/thinking.webp" alt="Duran"></div>
+  <div class="loader-brand">Lupos</div>
+  <div class="loader-dots"><i></i><i></i><i></i></div>
+</div>
 
-<script src="course.js?v=12"></script>
-<script src="learn.js?v=12"></script>
-<script src="app.js?v=12"></script>
-<script src="labs/sched.js?v=12"></script>
-<script src="labs/paging.js?v=12"></script>
-<script src="labs/deadlock.js?v=12"></script>
+<script src="i18n.js?v=3"></script>
+<script src="content-az.js?v=2"></script>
+<script src="course.js?v=14"></script>
+<script src="learn.js?v=14"></script>
+<script src="app.js?v=16"></script>
+<script src="labs/sched.js?v=13"></script>
+<script src="labs/paging.js?v=13"></script>
+<script src="labs/deadlock.js?v=13"></script>
 </body>
 </html>

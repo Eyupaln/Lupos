@@ -54,6 +54,11 @@ belirtilecek.
   durumunu bildiriyor.
 - Mobil CSS'teki celiskili genislikler giderildi; unite etiketi ve quiz kapatma
   dugmesi en az 44 px dokunma yuksekligine sahip.
+- Ders kartinda Sonraki/Geri ile icerik degistiginde sayfa konumu sifirlaniyor;
+  sabit alt cubukta donusum kullanilmiyor. 390x640 tarayici testinde iki
+  dugme de ekranin altinda gorunur kaldi.
+- Mobil ders ekranlarinda maskot saga sabitlenmek yerine sola alindi; konusma
+  balonu da soldan aciliyor. 320 ve 390 px testlerinde yatay tasma yok.
 - `node --test tests/quiz-completion.test.cjs`: 1/1 test gecti.
 - `npx expo-doctor`: 20/20 kontrol gecti.
 - `npx expo export --platform android`: Android paketi 694 modul ve 76 web

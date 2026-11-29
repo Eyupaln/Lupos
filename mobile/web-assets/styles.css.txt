@@ -930,6 +930,17 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--blue); outl
 }
 .set-row b { display: block; font-size: 14.5px; }
 .set-row small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.35; color: var(--ink-soft); font-weight: 700; }
+.language-picker { display: flex; flex-direction: column; gap: 8px; }
+.settings-language { padding: 10px 0 14px; border-bottom: 1px solid var(--line); }
+.language-picker-copy b { display: block; font-size: 14px; font-weight: 900; }
+.language-picker-copy small { display: block; margin-top: 2px; color: var(--ink-soft); font-size: 12px; font-weight: 700; }
+.language-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.language-option {
+  min-width: 0; min-height: 44px; padding: 8px 10px;
+  border: 2px solid var(--line); border-radius: 12px;
+  background: #fff; color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 900;
+}
+.language-option[aria-pressed="true"] { border-color: var(--green); background: #f2ffe9; box-shadow: 0 2px 0 var(--green-d); }
 .set-sep { height: 8px; }
 .switch {
   position: relative; width: 52px; height: 30px; flex: 0 0 auto;
@@ -951,9 +962,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--blue); outl
 /* ---- ogren: sabit alt gezinme ---- */
 #screen-learn.active { padding-bottom: 104px; }
 .learn-nav {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: 0;
+  position: fixed; left: 0; right: 0; bottom: 0;
   width: min(700px, 100%); z-index: 45;
-  margin: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  margin: 0 auto; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
   background: rgba(255,255,255,.97); backdrop-filter: blur(10px);
   border-top: 2px solid var(--line);
   box-shadow: 0 -6px 20px rgba(0,0,0,.07);
@@ -1004,8 +1015,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--blue); outl
 /* ---- maskot: mobilde sağ altta küçük yardımcı, labda gizli ---- */
 @media (max-width: 1159px) {
   .mascot {
-    position: fixed; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-    top: auto; left: auto; z-index: 60;
+    position: fixed; left: 12px; right: auto; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    top: auto; z-index: 60;
     width: auto; display: block; margin: 0; padding: 0;
     background: transparent; border: 0; box-shadow: none; backdrop-filter: none;
   }
@@ -1015,15 +1026,15 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--blue); outl
   }
   .mascot .bubble {
     display: none;
-    position: absolute; right: 0; bottom: calc(100% + 8px);
-    width: max-content; max-width: 230px; min-width: 120px;
+    position: absolute; left: 0; right: auto; bottom: calc(100% + 8px);
+    width: max-content; max-width: min(230px, calc(100vw - 24px)); min-width: 120px;
     background: #fff; border: 2px solid var(--line); border-radius: 14px;
     padding: 8px 11px; font-size: 12px; font-weight: 800; line-height: 1.35;
     box-shadow: 0 6px 18px rgba(0,0,0,.14);
   }
   .mascot .bubble.show { display: block; animation: pop .28s cubic-bezier(.3,1.5,.5,1) both; }
   .mascot.mini img { width: 38px; height: 38px; }
-  .mascot-min { top: -4px; right: -4px; }
+  .mascot-min { top: -4px; left: -4px; right: auto; }
 
   body[data-screen="learn"] .mascot,
   body[data-screen="quiz"] .mascot,

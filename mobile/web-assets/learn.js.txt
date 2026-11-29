@@ -17,7 +17,7 @@ function vizBlocks(list, note) {
 }
 const G = "#58cc02", B = "#1cb0f6", P = "#ce82ff", O = "#ff9600", R = "#ff4b4b";
 
-const LEARN = {
+const LEARN_TR = {
   cpu: [
     {
       e: "🚦", t: "CPU zamanlayıcı ne iş yapar?",
@@ -138,7 +138,7 @@ const LEARN = {
 };
 
 // laboratuvara girerken gösterilen kısa kılavuz
-const LAB_INTRO = {
+const LAB_INTRO_TR = {
   "cpu-lab": {
     t: "Gantt laboratuvarı",
     steps: ["Süreçler sekmesinden süreç ekle veya süreleri anlık değiştir.", "Algoritma sekmesinden bir algoritma seç, alttaki ▶ Çalıştır ile canlı oynat.", "⚖ düğmesiyle tüm algoritmaları kıyasla; Gantt ve metrikler Sonuç sekmesinde."],
@@ -173,5 +173,26 @@ const LAB_INTRO = {
     t: "Deadlock koşulları",
     steps: ["Dört koşulun hepsi açıkken durumu gözle: deadlock.", "Koşullardan birini kapat ve durumun nasıl değiştiğine bak.", "Hem deadlock hem güvenli durumu görünce bitir butonu açılır."],
     goal: "Hedef: dört koşuldan her birinin neden gerekli olduğunu görmek.",
+  },
+};
+
+// Dil "az" seçilibsə, Azərbaycanca bələdçi kartlarını və girişləri istifadə et.
+function azContent() {
+  return (
+    window.LuposI18n &&
+    window.LuposI18n.language === "az" &&
+    window.LUPOS_AZ_CONTENT
+  ) ? window.LUPOS_AZ_CONTENT : null;
+}
+
+let LEARN = (azContent() && azContent().learn) ? azContent().learn : LEARN_TR;
+let LAB_INTRO = (azContent() && azContent().labIntro) ? azContent().labIntro : LAB_INTRO_TR;
+
+// Dil dəyişəndə app.js bu funksiyanı çağırır.
+window.LuposLearn = {
+  refresh() {
+    const az = azContent();
+    LEARN = (az && az.learn) ? az.learn : LEARN_TR;
+    LAB_INTRO = (az && az.labIntro) ? az.labIntro : LAB_INTRO_TR;
   },
 };

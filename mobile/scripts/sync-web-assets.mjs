@@ -9,6 +9,8 @@ const projectDirectory = path.resolve(mobileDirectory, '..');
 const outputDirectory = path.join(mobileDirectory, 'web-assets');
 const sourceFiles = [
   'index.html',
+  'i18n.js',
+  'content-az.js',
   'app.js',
   'course.js',
   'learn.js',
