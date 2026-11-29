@@ -1004,10 +1004,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--blue); outl
 }
 .learn-nav {
   flex: 0 0 auto;
-  width: 100%; z-index: 45;
+  width: calc(100% + 28px); z-index: 45;
   display: flex; gap: 10px;
   min-height: 68px;
-  margin: 0; padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+  margin: 0 -14px; padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
   background: rgba(255,255,255,.97); backdrop-filter: blur(10px);
   border-top: 2px solid var(--line);
   box-shadow: 0 -6px 20px rgba(0,0,0,.07);
@@ -1015,11 +1015,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--blue); outl
 .learn-nav .btn.ghost { color: #3c3c3c; border-color: #cbd5e1; box-shadow: 0 2px 0 #cbd5e1; }
 .quiz-actionbar {
   flex: 0 0 auto;
-  width: 100%;
+  width: calc(100% + 28px);
   z-index: 45;
   display: flex;
   gap: 10px;
   min-height: 68px;
+  margin: 0 -14px;
   padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
   background: rgba(255,255,255,.97);
   backdrop-filter: blur(10px);
@@ -1072,7 +1073,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--blue); outl
 /* ---- maskot: mobilde sağ altta küçük yardımcı, labda gizli ---- */
 @media (max-width: 1159px) {
   .mascot {
-    position: fixed; left: 12px; right: auto; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    position: fixed; left: auto; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
     top: auto; z-index: 60;
     width: auto; display: block; margin: 0; padding: 0;
     background: transparent; border: 0; box-shadow: none; backdrop-filter: none;
@@ -1083,7 +1084,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--blue); outl
   }
   .mascot .bubble {
     display: none;
-    position: absolute; left: 0; right: auto; bottom: calc(100% + 8px);
+    position: absolute; left: auto; right: 0; bottom: calc(100% + 8px);
     width: max-content; max-width: min(230px, calc(100vw - 24px)); min-width: 120px;
     background: #fff; border: 2px solid var(--line); border-radius: 14px;
     padding: 8px 11px; font-size: 12px; font-weight: 800; line-height: 1.35;
@@ -1091,7 +1092,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--blue); outl
   }
   .mascot .bubble.show { display: block; animation: pop .28s cubic-bezier(.3,1.5,.5,1) both; }
   .mascot.mini img { width: 38px; height: 38px; }
-  .mascot-min { top: -4px; left: -4px; right: auto; }
+  .mascot-min { top: -4px; left: auto; right: -4px; }
 
   body[data-screen="learn"] .mascot,
   body[data-screen="quiz"] .mascot,
