@@ -156,6 +156,15 @@ document.addEventListener("click", (e) => {
   if (btn.classList.contains("lesson") || btn.classList.contains("btn")) SFX.play("click");
 }, true);
 
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("#lClose, #qClose, #screen-lab #back");
+  if (!btn) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const destination = btn.closest("#screen-lab") ? "home" : _unitId ? "unit" : "home";
+  showExitConfirmation(destination);
+}, true);
+
 // ------------------------------------------------------------
 //  MASKOT
 // ------------------------------------------------------------
@@ -433,10 +442,7 @@ function go(screen) {
   }
   // ekran değişirken önceki laboratuvarın kılavuz/onay penceresi açık kalmasın
   const staleOverlay = $("#overlay");
-  if (staleOverlay && !staleOverlay.classList.contains("hidden")) {
-    if (staleOverlay.classList.contains("lab-dialogue-overlay")) $(".app").inert = false;
-    staleOverlay.className = "overlay hidden";
-  }
+  if (staleOverlay && !staleOverlay.classList.contains("hidden")) closeOverlay();
   if (!["unit", "learn", "quiz", "lab"].includes(screen)) {
     delete document.body.dataset.unitTheme;
   }
@@ -904,7 +910,52 @@ const BADGE_TITLES = {
 };
 
 function closeOverlay() {
-  $("#overlay").className = "overlay hidden";
+  const ov = $("#overlay");
+  ov.className = "overlay hidden";
+  ov.removeAttribute("role");
+  ov.removeAttribute("aria-modal");
+  ov.removeAttribute("aria-labelledby");
+  ov.removeAttribute("aria-describedby");
+  $(".app").inert = false;
+}
+
+function showExitConfirmation(destination) {
+  const isAz = window.LuposI18n.language === "az";
+  const title = isAz ? "Dərsdən çıxmaq istədiyinə əminsən?" : "Dersten çıkmak istediğine emin misin?";
+  const message = isAz
+    ? "Bu dərsdəki tamamlanmamış irəliləyiş yadda saxlanmayacaq."
+    : "Bu dersteki tamamlanmamış ilerleme kaydedilmeyecek.";
+  const stay = isAz ? "Dərsdə qal" : "Derste kal";
+  const leave = isAz ? "Bəli, çıx" : "Evet, çık";
+  const ov = $("#overlay");
+  ov.className = "overlay";
+  ov.setAttribute("role", "dialog");
+  ov.setAttribute("aria-modal", "true");
+  ov.setAttribute("aria-labelledby", "exitConfirmTitle");
+  ov.setAttribute("aria-describedby", "exitConfirmMessage");
+  ov.innerHTML = `
+    <div class="sheet exit-confirm">
+      <img src="assets/poses/thinking.webp" alt="Lupo">
+      <h2 id="exitConfirmTitle">${title}</h2>
+      <p id="exitConfirmMessage">${message}</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn ghost" id="exitStay">${stay}</button>
+        <button type="button" class="btn danger" id="exitNow">${leave}</button>
+      </div>
+    </div>`;
+  $(".app").inert = true;
+  const trigger = document.activeElement;
+  const dismiss = () => {
+    closeOverlay();
+    if (trigger && trigger.isConnected) trigger.focus();
+  };
+  $("#exitStay").onclick = dismiss;
+  $("#exitNow").onclick = () => {
+    closeOverlay();
+    go(destination);
+  };
+  ov.onclick = (e) => { if (e.target === ov) dismiss(); };
+  $("#exitStay").focus();
 }
 
 function languagePickerMarkup(className = "") {
@@ -1190,7 +1241,6 @@ function renderLearn() {
       <button class="btn primary" id="lNext">${last ? "REHBERİ BİTİR" : "SONRAKİ"}</button>
     </div>`;
 
-  $("#lClose").onclick = () => go(_unitId ? "unit" : "home");
   $("#lPrev").onclick = () => { L.i--; L.dir = -1; renderLearn(); };
   $("#lNext").onclick = () => {
     if (!last) {
@@ -1248,13 +1298,6 @@ function renderQuiz() {
       <button class="btn primary wide" id="btnCheck" disabled>KONTROL ET</button>
     </div>
   `;
-
-  $("#qClose").onclick = () => {
-    const leave = window.LuposI18n.language === "az"
-      ? "Dərsdən çıxılsın? İrəliləyiş yadda saxlanmır."
-      : "Dersten çıkılsın mı? İlerleme kaydedilmez.";
-    if (confirm(leave)) go(_unitId ? "unit" : "home");
-  };
 
   $$("#opts .opt").forEach((b) => {
     b.onclick = () => {

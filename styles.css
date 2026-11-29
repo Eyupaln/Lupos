@@ -1048,6 +1048,11 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--blue); outl
 .btn.danger:active { box-shadow: 0 1px 0 #ffd6d6; }
 .confirm-actions { display: flex; gap: 8px; }
 .confirm-actions .btn { flex: 1; }
+.sheet.exit-confirm { max-width: 430px; }
+.sheet.exit-confirm img { width: 104px; height: 104px; margin: -4px auto 8px; }
+.sheet.exit-confirm h2 { margin-bottom: 8px; }
+.sheet.exit-confirm p { max-width: 340px; margin: 0 auto 18px; line-height: 1.45; }
+.sheet.exit-confirm .btn { min-height: 46px; }
 
 /* ---- ogren: sabit alt gezinme ---- */
 #screen-learn.active { padding-bottom: 0; }
