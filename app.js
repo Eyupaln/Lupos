@@ -1510,8 +1510,8 @@ function showOnboarding() {
     if (step === 0) {
       el.innerHTML = `
         <div class="ob-inner ob-welcome">
-          <img class="ob-wolf ob-wolf-enter" src="assets/poses/happy.webp" alt="Duran">
-          <div class="ob-copy"><b>Merhaba, ben Duran!</b><p>İşletim sistemlerini küçük adımlarla birlikte öğreneceğiz.</p></div>
+          <img class="ob-wolf ob-wolf-enter" src="assets/poses/happy.webp" alt="Lupo">
+          <div class="ob-copy"><b>Merhaba, ben Lupo!</b><p>İşletim sistemlerini küçük adımlarla birlikte öğreneceğiz.</p></div>
           <label class="ob-name-label" for="obName">Adın nedir?</label>
           <form class="ob-form" id="obForm" autocomplete="off">
             <input id="obName" type="text" maxlength="20" value="${esc(S.name)}" placeholder="Adını yaz…" aria-label="Adın" enterkeyhint="go">
@@ -1536,7 +1536,7 @@ function showOnboarding() {
     if (step === 1) {
       el.innerHTML = `
         <div class="ob-inner ob-goals">
-          <img class="ob-wolf ob-wolf-enter" src="assets/poses/thinking.webp" alt="Duran">
+          <img class="ob-wolf ob-wolf-enter" src="assets/poses/thinking.webp" alt="Lupo">
           <div class="ob-copy"><b>Bugünlük hedefini belirle</b><p>En fazla 3 hedef seç. Hedefler sırayla tamamlanacak.</p></div>
           <div class="ob-goal-options">
             ${["lesson","quiz","lab","xp"].map((id) => `
@@ -1567,7 +1567,7 @@ function showOnboarding() {
     }
     el.innerHTML = `
       <div class="ob-inner ob-tour">
-        <img class="ob-wolf ob-wolf-enter" src="assets/poses/excited.webp" alt="Duran">
+        <img class="ob-wolf ob-wolf-enter" src="assets/poses/excited.webp" alt="Lupo">
         <div class="ob-copy"><b>Nasıl çalışıyoruz?</b><p>Rehber kartlarını oku, quizlerle bilgini ölç ve laboratuvarlarda sistemi canlı izle.</p></div>
         <div class="ob-tour-list">
           <div><span>📖</span><b>Rehber</b><small>Konuyu kısa kartlarla öğren.</small></div>

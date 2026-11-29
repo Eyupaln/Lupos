@@ -1,12 +1,12 @@
 // Azerbaijani translations for app chrome and app.js-generated messages.
 const CORE_AZ = {
-  "Duran ile İşletim Sistemleri": "Duran ilə Əməliyyat Sistemləri",
+  "Lupo ile İşletim Sistemleri": "Lupo ilə Əməliyyat Sistemləri",
   "Lupos'a hoş geldin": "Luposa xoş gəlmisən",
-  "Merhaba! Ben Duran, laboratuvar asistanın 🐺": "Salam! Mən Duranam, laboratoriya köməkçin 🐺",
-  "Duran'ı küçült / büyüt": "Duranı kiçilt / böyüt",
-  "Duran'ı küçült": "Duranı kiçilt",
-  "Duran'ı büyüt": "Duranı böyüt",
-  "Duran'a dokun": "Durana toxun",
+  "Merhaba! Ben Lupo, laboratuvar asistanın 🐺": "Salam! Mən Lupoyam, laboratoriya köməkçin 🐺",
+  "Lupo'yu küçült / büyüt": "Lupunu kiçilt / böyüt",
+  "Lupo'yu küçült": "Lupunu kiçilt",
+  "Lupo'yu büyüt": "Lupunu böyüt",
+  "Lupo'ya dokun": "Lupoya toxun",
   "Ses efektlerini aç / kapat": "Səs effektlərini aç / söndür",
   "Ses efektlerini aç": "Səs effektlərini aç",
   "Ses efektlerini kapat": "Səs effektlərini söndür",
@@ -167,7 +167,7 @@ const CORE_AZ = {
 };
 
 const EXTRA_AZ = {
-  "Merhaba, ben Duran!": "Salam, mən Duranam!",
+  "Merhaba, ben Lupo!": "Salam, mən Lupoyam!",
   "İşletim sistemlerini küçük adımlarla birlikte öğreneceğiz.": "Əməliyyat sistemlərini kiçik addımlarla birlikdə öyrənəcəyik.",
   "Adın nedir?": "Adın nədir?",
   "Adını yaz…": "Adını yaz…",
@@ -767,8 +767,8 @@ function translateTree(root) {
 function applyLanguage() {
   document.documentElement.lang = currentLanguage;
   document.title = currentLanguage === "az"
-    ? "Duran ilə Əməliyyat Sistemləri"
-    : "Duran ile İşletim Sistemleri";
+    ? "Lupo ilə Əməliyyat Sistemləri"
+    : "Lupo ile İşletim Sistemleri";
   translateTree(document.body);
 }
 

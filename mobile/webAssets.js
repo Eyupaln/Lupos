@@ -1,4 +1,4 @@
-export const WEB_BUNDLE_VERSION = '7de1bddf1087978091a5';
+export const WEB_BUNDLE_VERSION = '4ac1f58483f0cc3a4e0c';
 
 export const WEB_ASSETS = [
   { path: "app.js", module: require('./web-assets/app.js.txt') },
