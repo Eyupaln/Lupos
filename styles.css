@@ -111,6 +111,14 @@ button { cursor: pointer; }
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
 }
+#screen-lab.active {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* ---------------- ana sayfa ---------------- */
