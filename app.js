@@ -1167,6 +1167,7 @@ function renderLearn() {
   const pct = ((L.i + 1) / L.slides.length) * 100;
 
   host.innerHTML = `
+    <div class="content learn-content">
     <div class="quiz-head">
       <button class="iconbtn" id="lClose" title="Çık" aria-label="Çık">✕</button>
       <div class="progress"><i style="width:${pct}%"></i></div>
@@ -1180,6 +1181,7 @@ function renderLearn() {
       ${sl.life ? `<div class="life"><b>🏠 Günlük hayatta</b><span>${sl.life}</span></div>` : ""}
       ${sl.keys ? `<div class="keys"><b>Aklında kalsın</b><ul>${sl.keys.map((k) => `<li>${k}</li>`).join("")}</ul></div>` : ""}
     </article>
+    </div>
     <div class="learn-nav">
       <button class="btn ghost" id="lPrev" ${L.i === 0 ? "disabled" : ""}>GERİ</button>
       <button class="btn primary" id="lNext">${last ? "REHBERİ BİTİR" : "SONRAKİ"}</button>
@@ -1196,7 +1198,8 @@ function renderLearn() {
       completeLesson(L.lesson);
     }
   };
-  window.scrollTo(0, 0);
+  const content = $(".learn-content", host);
+  if (content) content.scrollTop = 0;
 }
 
 // ------------------------------------------------------------
@@ -1217,6 +1220,7 @@ function renderQuiz() {
   const pct = (Q.i / Q.total) * 100;
 
   host.innerHTML = `
+    <div class="content quiz-content">
     <div class="quiz-head">
       <button class="iconbtn" id="qClose" title="Çık">✕</button>
       <div class="progress"><i style="width:${pct}%"></i></div>
@@ -1236,8 +1240,8 @@ function renderQuiz() {
     </div>
 
     <div id="fbHost"></div>
-
-    <div style="margin-top:14px">
+    </div>
+    <div class="quiz-actionbar" id="quizActionbar">
       <button class="btn primary wide" id="btnCheck" disabled>KONTROL ET</button>
     </div>
   `;
@@ -1261,6 +1265,8 @@ function renderQuiz() {
   });
 
   $("#btnCheck").onclick = () => checkQuiz();
+  const content = $(".quiz-content", host);
+  if (content) content.scrollTop = 0;
 }
 
 function checkQuiz() {
@@ -1296,10 +1302,9 @@ function checkQuiz() {
     <div class="feedback ${ok ? "" : "bad"}">
       <b>${ok ? "✅ Doğru!" : "❌ Doğru cevap: " + q.opts[q.a]}</b>
       <p>${q.why}</p>
-      <button class="btn primary small" id="btnNext">${Q.i + 1 < Q.total ? "DEVAM" : "BİTİR"}</button>
     </div>`;
 
-  $("#btnCheck").style.display = "none";
+  $("#quizActionbar").innerHTML = `<button class="btn primary wide" id="btnNext">${Q.i + 1 < Q.total ? "DEVAM" : "BİTİR"}</button>`;
   $("#btnNext").onclick = nextQuiz;
   $("#btnNext").focus();
 }
