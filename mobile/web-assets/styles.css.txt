@@ -111,6 +111,14 @@ button { cursor: pointer; }
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
 }
+#screen-lab.active {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* ---------------- ana sayfa ---------------- */
@@ -657,6 +665,55 @@ button { cursor: pointer; }
 .sheet.intro ol { margin: 0 0 12px; padding-left: 20px; }
 .sheet.intro li { font-size: 13.5px; font-weight: 700; line-height: 1.5; margin: 4px 0; color: #4b4b4b; }
 .sheet.intro .goal { background: #eef7e6; color: #3f8c00; border-radius: 12px; padding: 9px 12px; font-size: 12.5px; font-weight: 800; text-align: left; margin-bottom: 14px; }
+.lab-dialogue-overlay {
+  z-index: 85;
+  padding: max(18px, env(safe-area-inset-top, 0px)) 18px max(18px, env(safe-area-inset-bottom, 0px));
+  background: rgba(57, 64, 72, .78);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lab-dialogue-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(600px, 100%);
+  pointer-events: none;
+}
+.lab-dialogue-mascot {
+  width: min(260px, 40vh);
+  height: min(260px, 40vh);
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .24));
+  animation: labMascotFloat 1.8s ease-in-out infinite;
+}
+.lab-dialogue-bubble {
+  width: 100%;
+  margin: 0;
+  padding: 17px 20px;
+  border: 3px solid rgba(255, 255, 255, .76);
+  border-radius: 22px;
+  background: #fff;
+  color: #303943;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .2);
+  text-align: center;
+  font-size: clamp(17px, 4vw, 22px);
+  font-weight: 900;
+  line-height: 1.45;
+}
+@keyframes labMascotFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@media (max-height: 700px) {
+  .lab-dialogue-stage { gap: 8px; }
+  .lab-dialogue-mascot { width: min(200px, 31vh); height: min(200px, 31vh); }
+  .lab-dialogue-bubble { padding: 13px 15px; font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-dialogue-mascot { animation: none; }
+}
 
 /* konfeti */
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 100; overflow: hidden; }

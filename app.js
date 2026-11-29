@@ -433,7 +433,10 @@ function go(screen) {
   }
   // ekran değişirken önceki laboratuvarın kılavuz/onay penceresi açık kalmasın
   const staleOverlay = $("#overlay");
-  if (staleOverlay && !staleOverlay.classList.contains("hidden")) staleOverlay.className = "overlay hidden";
+  if (staleOverlay && !staleOverlay.classList.contains("hidden")) {
+    if (staleOverlay.classList.contains("lab-dialogue-overlay")) $(".app").inert = false;
+    staleOverlay.className = "overlay hidden";
+  }
   if (!["unit", "learn", "quiz", "lab"].includes(screen)) {
     delete document.body.dataset.unitTheme;
   }
@@ -1382,20 +1385,59 @@ function openLab(lesson) {
       if (xp) head.insertBefore(hb, xp);
       else head.appendChild(hb);
     }
-    S.seenIntro = S.seenIntro || {};
     clearTimeout(_introTimer);
-    if (!S.seenIntro[lesson.id]) {
-      S.seenIntro[lesson.id] = true;
-      save();
-      _introTimer = setTimeout(() => {
-        if (document.body.dataset.screen === "lab") showIntro(intro);
-      }, 350);
-    } else {
-      _introTimer = setTimeout(() => {
-        if (document.body.dataset.screen === "lab") Mascot.set("thinking", pick("labStart"), 4200);
-      }, 300);
-    }
+    _introTimer = setTimeout(() => {
+      if (document.body.dataset.screen === "lab") showLabDialogue(intro);
+    }, 350);
   }
+}
+
+function showLabDialogue(intro) {
+  const lines = intro.steps || [];
+  if (!lines.length) return;
+
+  const ov = $("#overlay");
+  const app = $(".app");
+  ov.className = "overlay lab-dialogue-overlay";
+  ov.setAttribute("role", "dialog");
+  ov.setAttribute("aria-modal", "true");
+  ov.setAttribute("aria-label", intro.t);
+  ov.tabIndex = -1;
+  ov.innerHTML = `
+    <div class="lab-dialogue-stage">
+      <img class="lab-dialogue-mascot" id="labDialogueMascot" src="assets/poses/thinking.webp" alt="Lupo">
+      <p class="lab-dialogue-bubble" id="labDialogueText" aria-live="polite"></p>
+    </div>`;
+  app.inert = true;
+  ov.focus();
+
+  let index = 0;
+  const showNext = () => {
+    _introTimer = null;
+    if (document.body.dataset.screen !== "lab" || !ov.classList.contains("lab-dialogue-overlay")) {
+      app.inert = false;
+      return;
+    }
+    if (index >= lines.length) {
+      ov.className = "overlay hidden";
+      ov.removeAttribute("role");
+      ov.removeAttribute("aria-modal");
+      ov.removeAttribute("aria-label");
+      ov.removeAttribute("tabindex");
+      app.inert = false;
+      Mascot.bub.classList.remove("show");
+      Mascot.set("idle");
+      return;
+    }
+
+    const line = lines[index];
+    $("#labDialogueText", ov).textContent = line;
+    $("#labDialogueMascot", ov).src = `assets/poses/${["thinking", "happy", "excited"][index % 3]}.webp`;
+    index++;
+    const wordCount = line.trim().split(/\s+/).length;
+    _introTimer = setTimeout(showNext, Math.max(2600, Math.min(5200, wordCount * 260)));
+  };
+  showNext();
 }
 
 function showIntro(intro) {
